@@ -6,30 +6,41 @@ require('dotenv').config();
 
 const app = express();
 
-app.use(express.json());
-
 // Import routes
 const productRoutes = require('./routes/productRoutes');
-const cartRoutes = require('./routes/cartroutes');
+const cartRoutes = require('./routes/cartRoutes');
+const orderRoutes = require('./routes/orderRoutes');
 
-// Connect routes
+// Import middleware
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
+
+// Middleware
+app.use(express.json());
+
+// API Routes
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 
-// Home route
-app.get('/', (req, res) => {
-    res.send('E-Commerce API is running');
+// 404 Middleware
+app.use(notFound);
+
+// Error Middleware (must be last)
+app.use(errorHandler);
+
+// MongoDB Connection
+mongoose.connect(process.env.MONGO_URI)
+.then(() => {
+    console.log('MongoDB Connected Successfully');
+})
+.catch((err) => {
+    console.log('MongoDB Error:', err.message);
 });
 
-// MongoDB connection
-mongoose.connect(process.env.MONGO_URI)
-    .then(() => {
-        console.log('MongoDB Connected Successfully');
+// Server
+const PORT = process.env.PORT || 3000;
 
-        app.listen(process.env.PORT || 3000, () => {
-            console.log('Server running on port 3000');
-        });
-    })
-    .catch((error) => {
-        console.log('MongoDB Connection Error:', error.message);
-    });
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
